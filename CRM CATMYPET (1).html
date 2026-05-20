@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM CatMyPet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #ccc9be;
+  --text: #1a1917;
+  --text2: #6b6860;
+  --text3: #a09d95;
+  --accent: #1a1917;
+  --green: #1a6b3c;
+  --green-bg: #e8f5ee;
+  --amber: #7a4e00;
+  --amber-bg: #fdf3dc;
+  --red: #8b1a1a;
+  --red-bg: #fdeaea;
+  --blue: #0f4a7a;
+  --blue-bg: #e8f2fc;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+
+/* Layout */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 0;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0}
+.logo{padding:0 1.25rem 1.5rem;font-size:16px;font-weight:600;letter-spacing:-0.3px;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.logo span{font-family:'DM Mono',monospace;font-size:11px;font-weight:400;color:var(--text3);display:block;margin-top:1px}
+nav{flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.25rem;font-size:14px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{color:var(--text);background:var(--surface2);border-left-color:var(--text);font-weight:500}
+.nav-item i{font-size:17px}
+.main{margin-left:220px;padding:2rem;flex:1}
+.page-title{font-size:20px;font-weight:600;margin-bottom:1.5rem;letter-spacing:-0.3px}
+
+/* Toolbar */
+.toolbar{display:flex;gap:8px;margin-bottom:1.25rem;align-items:center}
+.toolbar input,.toolbar select{height:36px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--border2)}
+.toolbar input{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn-primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-primary:hover{background:#333;border-color:#333}
+.btn i{font-size:16px}
+
+/* Cards Contatos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;transition:box-shadow .15s,border-color .15s;position:relative}
+.contact-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06);border-color:var(--border2)}
+.c-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--text2);flex-shrink:0;font-family:'DM Mono',monospace}
+.c-name{font-weight:600;font-size:15px;letter-spacing:-0.2px}
+.c-company{font-size:13px;color:var(--text3)}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;margin-left:auto;font-family:'DM Mono',monospace}
+.badge-lead{background:var(--amber-bg);color:var(--amber)}
+.badge-prospect{background:var(--blue-bg);color:var(--blue)}
+.badge-cliente{background:var(--green-bg);color:var(--green)}
+.badge-inativo{background:var(--surface2);color:var(--text3)}
+.c-row{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px;margin-top:5px}
+.c-row i{font-size:14px;color:var(--text3)}
+.c-actions{display:flex;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.c-actions button{flex:1;height:30px;font-size:12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .15s}
+.c-actions button:hover{background:var(--surface2);color:var(--text)}
+.c-actions .del-btn:hover{background:var(--red-bg);color:var(--red);border-color:transparent}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:start}
+.kol{background:var(--surface2);border-radius:var(--radius);padding:10px;min-height:200px}
+.kol-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kol-label{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace}
+.kol-count{background:var(--surface);border:1px solid var(--border);border-radius:99px;font-size:11px;font-family:'DM Mono',monospace;padding:1px 7px;color:var(--text2)}
+.deal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.deal-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06);border-color:var(--border2)}
+.deal-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-0.1px}
+.deal-val{font-size:12px;color:var(--text2);margin-top:3px;font-family:'DM Mono',monospace}
+.deal-who{font-size:11px;color:var(--text3);margin-top:5px;display:flex;align-items:center;gap:4px}
+.deal-who i{font-size:11px}
+.deal-del{float:right;background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:0;line-height:1}
+.deal-del:hover{color:var(--red)}
+
+/* Histórico */
+.hist-list{display:flex;flex-direction:column;gap:10px}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;display:flex;gap:12px}
+.hist-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.hist-icon.call{background:var(--blue-bg);color:var(--blue)}
+.hist-icon.email{background:var(--amber-bg);color:var(--amber)}
+.hist-icon.meet{background:var(--green-bg);color:var(--green)}
+.hist-icon.note{background:var(--surface2);color:var(--text3)}
+.hist-icon.whatsapp{background:#e7fbe9;color:#25d366}
+.hist-body{flex:1}
+.hist-title{font-size:14px;font-weight:600}
+.hist-desc{font-size:13px;color:var(--text2);margin-top:2px}
+.hist-date{font-size:12px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace}
+.hist-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;align-self:flex-start;padding:0}
+.hist-del:hover{color:var(--red)}
+
+/* Follow-up */
+.fu-list{display:flex;flex-direction:column;gap:8px}
+.fu-item{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;display:flex;align-items:center;gap:12px;transition:opacity .15s}
+.fu-item.urgente{border-left-color:#c0392b}
+.fu-item.hoje{border-left-color:#d4820a}
+.fu-item.futuro{border-left-color:#1a6b3c}
+.fu-item.done{opacity:.45}
+.fu-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:12px;color:var(--text3);transition:all .15s}
+.fu-check.checked{background:var(--green);border-color:var(--green);color:#fff}
+.fu-body{flex:1}
+.fu-title{font-size:14px;font-weight:600}
+.fu-who{font-size:13px;color:var(--text2);margin-top:1px}
+.fu-date{font-size:12px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+.fu-tag{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;font-family:'DM Mono',monospace}
+.fu-tag.urgente{background:var(--red-bg);color:var(--red)}
+.fu-tag.hoje{background:var(--amber-bg);color:var(--amber)}
+.fu-tag.futuro{background:var(--green-bg);color:var(--green)}
+.fu-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0}
+.fu-del:hover{color:var(--red)}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.75rem;width:100%;max-width:440px;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:1.25rem;letter-spacing:-0.3px}
+.field{margin-bottom:14px}
+.field label{font-size:13px;font-weight:500;color:var(--text2);display:block;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--border2);background:var(--surface)}
+.field textarea{height:88px;padding:10px 12px;resize:vertical}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+
+/* Seções */
+.section{display:none}
+.section.active{display:block}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:500;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Empty state */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px}
+.empty i{font-size:36px;display:block;margin-bottom:10px;color:var(--border2)}
+
+/* Métricas rápidas */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.metric-label{font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:600;letter-spacing:-0.5px}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">CRM CatMyPet<span>v1.0 · local</span></div>
+    <nav>
+      <div class="nav-item active" onclick="go('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="nav-item" onclick="go('contatos')"><i class="ti ti-users"></i> Contatos</div>
+      <div class="nav-item" onclick="go('pipeline')"><i class="ti ti-layout-kanban"></i> Pipeline</div>
+      <div class="nav-item" onclick="go('historico')"><i class="ti ti-history"></i> Histórico</div>
+      <div class="nav-item" onclick="go('followup')"><i class="ti ti-bell"></i> Follow-up</div>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="page-title">Bom dia 👋</div>
+      <div class="metrics" id="metrics"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;font-family:'DM Mono',monospace">Follow-ups hoje</div>
+          <div id="dash-fu"></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;font-family:'DM Mono',monospace">Negócios em aberto</div>
+          <div id="dash-deals"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTATOS -->
+    <div class="section" id="sec-contatos">
+      <div class="page-title">Contatos</div>
+      <div class="toolbar">
+        <input type="text" id="search-c" placeholder="Buscar..." oninput="renderContatos()">
+        <select id="filter-s" onchange="renderContatos()">
+          <option value="">Todos</option>
+          <option>Lead</option><option>Prospect</option><option>Cliente</option><option>Inativo</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('contact')"><i class="ti ti-plus"></i> Novo contato</button>
+      </div>
+      <div class="grid" id="contacts-grid"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="section" id="sec-pipeline">
+      <div class="page-title">Pipeline</div>
+      <div class="toolbar" style="margin-bottom:1.25rem">
+        <button class="btn btn-primary" onclick="openModal('deal')"><i class="ti ti-plus"></i> Novo negócio</button>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="section" id="sec-historico">
+      <div class="page-title">Histórico de interações</div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openModal('hist')"><i class="ti ti-plus"></i> Registrar interação</button>
+      </div>
+      <div class="hist-list" id="hist-list"></div>
+    </div>
+
+    <!-- FOLLOW-UP -->
+    <div class="section" id="sec-followup">
+      <div class="page-title">Follow-up</div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="openModal('fu')"><i class="ti ti-plus"></i> Novo lembrete</button>
+      </div>
+      <div class="fu-list" id="fu-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modal-contact">
+  <div class="modal">
+    <h3>Novo contato</h3>
+    <div class="field"><label>Nome *</label><input id="c-nome" placeholder="Nome completo"></div>
+    <div class="field"><label>Empresa</label><input id="c-empresa" placeholder="Empresa S.A."></div>
+    <div class="field"><label>Email</label><input id="c-email" type="email" placeholder="email@empresa.com"></div>
+    <div class="field"><label>Telefone</label><input id="c-tel" placeholder="(11) 99999-9999"></div>
+    <div class="field"><label>WhatsApp</label><input id="c-whatsapp" placeholder="(11) 99999-9999"></div>
+    <div class="field"><label>Status</label>
+      <select id="c-status"><option>Lead</option><option>Prospect</option><option>Cliente</option><option>Inativo</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal('contact')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveContact()">Salvar contato</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-deal">
+  <div class="modal">
+    <h3>Novo negócio</h3>
+    <div class="field"><label>Título *</label><input id="d-titulo" placeholder="Nome do negócio"></div>
+    <div class="field"><label>Valor (R$)</label><input id="d-valor" type="number" placeholder="0"></div>
+    <div class="field"><label>Contato</label><input id="d-contato" placeholder="Nome do contato"></div>
+    <div class="field"><label>Etapa</label>
+      <select id="d-etapa"><option>Prospecção</option><option>Qualificação</option><option>Proposta</option><option>Negociação</option><option>Fechado</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal('deal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDeal()">Salvar negócio</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-hist">
+  <div class="modal">
+    <h3>Registrar interação</h3>
+    <div class="field"><label>Tipo</label>
+      <select id="h-tipo"><option>Ligação</option><option>Email</option><option>WhatsApp</option><option>Reunião</option><option>Anotação</option></select>
+    </div>
+    <div class="field"><label>Contato / Empresa *</label>
+      <div style="position:relative">
+        <input id="h-contato" placeholder="Com quem?" autocomplete="off" oninput="acHist(this.value)" onblur="setTimeout(()=>document.getElementById('ac-list').style.display='none',150)">
+        <div id="ac-list" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:9999;max-height:220px;overflow-y:auto;margin-top:2px"></div>
+      </div>
+    </div>
+    <div class="field"><label>Descrição</label><textarea id="h-desc" placeholder="O que aconteceu?"></textarea></div>
+    <div class="field"><label>Data</label><input id="h-data" type="date"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal('hist')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveHist()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fu">
+  <div class="modal">
+    <h3>Novo lembrete</h3>
+    <div class="field"><label>Tarefa *</label><input id="fu-titulo" placeholder="O que fazer?"></div>
+    <div class="field"><label>Contato</label>
+      <div style="position:relative">
+        <input id="fu-contato" placeholder="Nome do contato" autocomplete="off" oninput="acFu(this.value)" onblur="setTimeout(()=>document.getElementById('ac-fu-list').style.display='none',150)">
+        <div id="ac-fu-list" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:9999;max-height:220px;overflow-y:auto;margin-top:2px"></div>
+      </div>
+    </div>
+    <div class="field"><label>Data</label><input id="fu-data" type="date"></div>
+    <div class="field"><label>Prioridade</label>
+      <select id="fu-pri"><option value="urgente">🔴 Urgente</option><option value="hoje">🟡 Hoje</option><option value="futuro" selected>🟢 Em breve</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal('fu')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveFu()">Salvar lembrete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const K={c:'crm_contacts',d:'crm_deals',h:'crm_hist',f:'crm_fu'};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+// Contatos fixos — sempre presentes
+const BASE_CONTACTS=[
+  {id:1,  nome:'Sabrina',    empresa:'American Pet',         email:'',tel:'21 96523-1992', status:'Cliente'},
+  {id:2,  nome:'Vanessa',    empresa:'Casa do Produtor',     email:'',tel:'41 9511-7779',  status:'Lead'},
+  {id:3,  nome:'Geovanna',   empresa:'Shopper',              email:'',tel:'11 95442-0080', status:'Lead'},
+  {id:4,  nome:'Matheus',    empresa:'Pet & You',            email:'',tel:'19 99345-9177', status:'Lead'},
+  {id:5,  nome:'',           empresa:'Una Pet',              email:'',tel:'',              status:'Lead'},
+  {id:6,  nome:'',           empresa:'Padaria Pet',          email:'',tel:'',              status:'Lead'},
+  {id:7,  nome:'Fernando',   empresa:'DR HATO',              email:'',tel:'11 99305-0187', status:'Lead'},
+  {id:8,  nome:'',           empresa:'Bem Locão',            email:'',tel:'',              status:'Lead'},
+  {id:9,  nome:'Barbara',    empresa:'BB Magalhães',         email:'',tel:'11 94722-2919', status:'Lead'},
+  {id:10, nome:'Guilherme',  empresa:'Consulado da Ração',   email:'',tel:'',              status:'Lead'},
+  {id:11, nome:'Marcio',     empresa:"Dog's Day",            email:'',tel:'11 98661-1000', status:'Lead'},
+  {id:12, nome:'',           empresa:'Mercadão Pet',         email:'',tel:'',              status:'Lead'},
+  {id:13, nome:'Wilson',     empresa:'Fort Dog',             email:'',tel:'43 9815-0055',  status:'Lead'},
+  {id:14, nome:'Laura',      empresa:'Nutrimed Agro',        email:'',tel:'49 3566-0936',  status:'Lead'},
+  {id:15, nome:'',           empresa:'Peralta PetShop',      email:'',tel:'',              status:'Lead'},
+  {id:16, nome:'',           empresa:'Tudo de Bicho',        email:'',tel:'',              status:'Lead'},
+  {id:17, nome:'Tatiane',    empresa:'Agromeyer',            email:'',tel:'51 99883-9015', status:'Lead'},
+  {id:18, nome:'Ricardo',    empresa:'Animal Center',        email:'',tel:'48 99916-3311', status:'Lead'},
+  {id:19, nome:'Mateus',     empresa:'Petisis Pet Store',    email:'',tel:'14 99177-4762', status:'Lead'},
+  {id:20, nome:'Tailini',    empresa:'Zt Prime',             email:'',tel:'16 99779-1476', status:'Lead'},
+  {id:21, nome:'',           empresa:'Petlove',              email:'',tel:'',              status:'Lead'},
+  {id:22, nome:'',           empresa:'Petz',                 email:'',tel:'',              status:'Lead'},
+  {id:23, nome:'',           empresa:'Cobasi',               email:'',tel:'',              status:'Lead'},
+  {id:24, nome:'',           empresa:'Agrocomercial Becker', email:'',              tel:'51 9878-7975',    status:'Lead'},
+  {id:25, nome:'Amanda',     empresa:'Petnautas',            email:'',              tel:'48 98846-0744',   status:'Lead'},
+  {id:26, nome:'',           empresa:'Patudos Pet Shop',     email:'patudoscomercial@gmail.com', tel:'21 99763-2337', status:'Lead'},
+  {id:27, nome:'Nádia',      empresa:'Casa do Criador',      email:'',              tel:'61 8604-9634',    status:'Lead'},
+  {id:28, nome:'',           empresa:'Pet Shop Pet Stop',    email:'',              tel:'11 96625-1507',   status:'Lead'},
+  {id:29, nome:'Renata',     empresa:'Baha Pet',             email:'',              tel:'32 8865-3615',    status:'Lead'},
+  {id:30, nome:'',           empresa:'Agro 2 Irmãos',        email:'',              tel:'17 9919-7224',    status:'Lead'},
+  {id:31, nome:'Wilson',     empresa:'Fort Dog (Wilson Kato)',email:'',              tel:'43 99815-0055',   status:'Lead'},
+  {id:32, nome:'',           empresa:'Baruc Mercado Pet',    email:'barucmercadopet@hotmail.com', tel:'49 99181-9627', status:'Lead'},
+  {id:33, nome:'Luís',       empresa:'Bubapest',             email:'lcdn99@hotmail.com',           tel:'19 99927-0297', status:'Lead'},
+  {id:34, nome:'Mayara',     empresa:'Emporio Animal',       email:'suporte@pet013.com.br',        tel:'13 98183-0393', status:'Lead'},
+  {id:35, nome:'',           empresa:'Bicho Com Capricho',   email:'',              tel:'19 98343-6813',   status:'Lead'},
+  {id:36, nome:'Victor', empresa:'Franco Pet Shop', email:'', tel:'', status:'Lead'},
+  {id:37, nome:'', empresa:'Animal King Pet Shop', email:'', tel:'61 8577-2784', status:'Lead'},
+  {id:38, nome:'Babi', empresa:'Encrenquinha\'s Pet Shop', email:'', tel:'11 9717-1850', status:'Lead'},
+  {id:39, nome:'Ederson', empresa:'Good Comercio de Rações', email:'', tel:'11 97336-7165', status:'Lead'},
+  {id:40, nome:'Adenilson / Leandro', empresa:'Green Pet Shop', email:'', tel:'21 98636-3971', status:'Lead'},
+  {id:41, nome:'', empresa:'Greennutri', email:'', tel:'21 98180-6186', status:'Lead'},
+  {id:42, nome:'', empresa:'The Pet Box Store', email:'', tel:'31 99303-5175', status:'Lead'},
+  {id:43, nome:'', empresa:'Vitoria Campana - Endoscopia Veterinária', email:'', tel:'41 99935-9964', status:'Lead'},
+  {id:44, nome:'', empresa:'Smart Store POA', email:'', tel:'51 99124-0086', status:'Lead'},
+  {id:45, nome:'', empresa:'Midas Dog', email:'', tel:'11 98673-4063', status:'Lead'},
+  {id:46, nome:'', empresa:'Bicho Preguiça', email:'', tel:'12 99224-6740', status:'Lead'},
+  {id:47, nome:'Mateus Castanha', empresa:'', email:'', tel:'11 99386-6180', status:'Lead'},
+  {id:48, nome:'', empresa:'Butique Veterinária', email:'', tel:'35 8439-8667', status:'Lead'},
+  {id:49, nome:'', empresa:'Patokinhas Petclub', email:'', tel:'11 94063-6009', status:'Lead'},
+  {id:50, nome:'Wesley Lima', empresa:'', email:'', tel:'92 8553-9854', status:'Lead'},
+  {id:51, nome:'', empresa:'PetOdonto', email:'', tel:'21 99855-3570', status:'Lead'},
+  {id:52, nome:'', empresa:'Petshop E&E', email:'', tel:'11 99176-8726', status:'Lead'},
+  {id:53, nome:'Bruna Chiroki Carazza', empresa:'', email:'', tel:'11 2709-2400', status:'Lead'},
+  {id:54, nome:'', empresa:'Paradise Pet Store', email:'', tel:'11 98438-4642', status:'Lead'},
+  {id:55, nome:'', empresa:'Pet Shop Cajuru', email:'', tel:'11 94729-6419', status:'Lead'},
+  {id:56, nome:'', empresa:'Boutique dos Bichos', email:'', tel:'11 99588-1691', status:'Lead'},
+  {id:57, nome:'', empresa:'Dani Pet Shop', email:'', tel:'11 96499-5910', status:'Lead'},
+  {id:58, nome:'', empresa:'Mendes & Trindade', email:'', tel:'67 99653-3289', status:'Lead'},
+  {id:59, nome:'', empresa:'Rações Mimi & Auau', email:'', tel:'66 99654-4710', status:'Lead'},
+  {id:60, nome:'', empresa:'J. C. S. de Almeida & Cia', email:'', tel:'92 98417-6609', status:'Lead'},
+  {id:61, nome:'Adriana Ramos', empresa:'', email:'', tel:'65 9266-0439', status:'Lead'},
+  {id:62, nome:'', empresa:'Sansão Pet Shop', email:'', tel:'83 98812-1901', status:'Lead'},
+  {id:63, nome:'', empresa:'Lulipedog', email:'', tel:'11 91707-8852', status:'Lead'},
+  {id:64, nome:'', empresa:'Mamispet', email:'', tel:'11 99198-9896', status:'Lead'},
+  {id:65, nome:'', empresa:'Estética Animal Jack Pet\'s', email:'', tel:'11 95932-3748', status:'Lead'},
+  {id:66, nome:'', empresa:'Kasa das Rações', email:'', tel:'55 99982-5512', status:'Lead'},
+  {id:67, nome:'', empresa:'Petlife Clínica Veterinária', email:'', tel:'31 98576-1460', status:'Lead'},
+  {id:68, nome:'', empresa:'Espaço Animal Produtos Veterinários', email:'', tel:'64 3411-0050', status:'Lead'},
+  {id:69, nome:'', empresa:'Bicho Bacana', email:'', tel:'21 98481-2263', status:'Lead'},
+  {id:70, nome:'', empresa:'Santa Marta', email:'', tel:'21 98481-2263', status:'Lead'},
+  {id:71, nome:'', empresa:'Pet Leva', email:'', tel:'31 92548-587', status:'Lead'},
+  {id:72, nome:'', empresa:'Espaço Kão', email:'', tel:'19 97415-6828', status:'Lead'},
+  {id:73, nome:'Marwim Frank de Melo Gomes', empresa:'', email:'', tel:'83 9-8770-2435', status:'Lead'},
+  {id:74, nome:'', empresa:'Banho e Tosa Zona Sul', email:'', tel:'83 9-8800-6193', status:'Lead'},
+  {id:75, nome:'Severino Carlos da Silva Filho', empresa:'', email:'', tel:'83 9-8792-1088', status:'Lead'},
+  {id:76, nome:'', empresa:'Bichada Petshop', email:'', tel:'83 8874-8591', status:'Lead'},
+  {id:77, nome:'', empresa:'CaoDellaPet', email:'', tel:'11 95448-6976', status:'Lead'},
+  {id:78, nome:'Fabiana Cristina da Silva Morais', empresa:'', email:'', tel:'83 9-8800-2451', status:'Lead'},
+  {id:79, nome:'Rosario Agro Negócios', empresa:'', email:'', tel:'83 9-8821-3886', status:'Lead'},
+  {id:80, nome:'Aldi Rações', empresa:'', email:'', tel:'83 9-9939-3824', status:'Lead'},
+  {id:81, nome:'Otacilio Gonçalves', empresa:'', email:'', tel:'83 9-9845-7620', status:'Lead'},
+  {id:82, nome:'BL Rações', empresa:'', email:'', tel:'83 9-8730-9794', status:'Lead'},
+  {id:83, nome:'', empresa:'Pet Shop Late & Mia', email:'', tel:'83 9-8730-7663', status:'Lead'},
+  {id:84, nome:'', empresa:'Tom e Pipito', email:'', tel:'75 9971-2368', status:'Lead'},
+  {id:85, nome:'', empresa:'Sr. Cão & Família dos Gatos', email:'', tel:'11 94675-3417', status:'Lead'},
+  {id:86, nome:'', empresa:'Bigodes e Focinhos Cat', email:'', tel:'11 98534-0920', status:'Lead'},
+  {id:87, nome:'', empresa:'Padoca do Joca', email:'', tel:'11 9-8445-2082', status:'Lead'},
+  {id:88, nome:'', empresa:'Pet Shop Juarez', email:'', tel:'11 96327-6150', status:'Lead'},
+  {id:89, nome:'', empresa:'Pet Shop Safari', email:'', tel:'11 2894-4767', status:'Lead'},
+  {id:90, nome:'', empresa:'Lud Pet', email:'', tel:'11 2886-4428', status:'Lead'},
+  {id:91, nome:'', empresa:'Pet Shop Dog Store', email:'', tel:'49 9977-8811', status:'Lead'},
+  {id:92, nome:'', empresa:'Casa do Pet', email:'', tel:'11 99366-4534', status:'Lead'},
+  {id:93, nome:'Cristiane Biral', empresa:'', email:'', tel:'11 96942-8558', status:'Lead'},
+  {id:94, nome:'', empresa:'Ronroninha Cat Shop', email:'', tel:'51 9965-3534', status:'Lead'},
+  {id:95, nome:'', empresa:'Garcia PetShop', email:'', tel:'62 9158-6911', status:'Lead'},
+  {id:96, nome:'', empresa:'My Petshop', email:'', tel:'62 9905-2574', status:'Lead'},
+  {id:97, nome:'', empresa:'Fofuxos Pet', email:'', tel:'16 99363-5160', status:'Lead'},
+  {id:98, nome:'', empresa:'Casa da Ração', email:'', tel:'16 99343-6540', status:'Lead'},
+  {id:99, nome:'', empresa:'Pet Plus Petshop', email:'', tel:'27 3208-1525', status:'Lead'},
+  {id:100, nome:'', empresa:'Petshop Quitanda', email:'', tel:'21 96915-0995', status:'Lead'},
+  {id:101, nome:'', empresa:'Pets de Luxo', email:'', tel:'21 99177-5665', status:'Lead'},
+  {id:102, nome:'', empresa:'Felidae Clínica Especializada em Felinos', email:'', tel:'17 98100-7438', status:'Lead'},
+  {id:103, nome:'', empresa:'TM Serviços Independentes', email:'', tel:'11 94275-8734', status:'Lead'},
+  {id:104, nome:'', empresa:'Tarumar', email:'', tel:'11 99289-8638', status:'Lead'},
+  {id:105, nome:'', empresa:'Street Animal', email:'', tel:'11 97041-2712', status:'Lead'},
+  {id:106, nome:'', empresa:'Agropecuária Amigos da Terra', email:'', tel:'55 49999-9999', status:'Lead'},
+  {id:107, nome:'', empresa:'Scoutpet', email:'', tel:'11 94237-0601', status:'Lead'},
+  {id:108, nome:'', empresa:'WK Pet', email:'', tel:'11 99229-8258', status:'Lead'},
+  {id:109, nome:'', empresa:'Many Dog Petcare', email:'', tel:'', status:'Lead'},
+  {id:110, nome:'', empresa:'Boa Pechincha', email:'', tel:'11 97516-8366', status:'Lead'},
+  {id:111, nome:'', empresa:'Pet Shop Happy Life', email:'', tel:'11 97999-7298', status:'Lead'},
+  {id:112, nome:'', empresa:'Patas & Pelos Veterinária e Pet Shop', email:'', tel:'11 99285-7094', status:'Lead'},
+  {id:113, nome:'', empresa:'Lisa Pet Pet Shop 2', email:'', tel:'11 93057-1629', status:'Lead'},
+  {id:114, nome:'', empresa:'Maxx Pet Shop', email:'', tel:'11 99145-3280', status:'Lead'},
+  {id:115, nome:'', empresa:'Pet Store Marechal', email:'', tel:'11 94934-5517', status:'Lead'},
+  {id:116, nome:'', empresa:'Pet Shop Pelo Sim Pelo Não', email:'', tel:'11 99592-1896', status:'Lead'},
+  {id:117, nome:'Pamela Bueno', empresa:'Pamela Bueno Pet Store', email:'', tel:'11 96085-1212', status:'Lead'},
+  {id:118, nome:'', empresa:'Seven 7 Restaurante & Eventos Nova Friburgo', email:'', tel:'22 99972-1444', status:'Lead'},
+  {id:119, nome:'Jhully Alexandra Ferreira', empresa:'', email:'', tel:'31 98529-6409', status:'Lead'},
+  {id:120, nome:'Renato Barbosa de Paiva Neves', empresa:'', email:'', tel:'35 99989-2526', status:'Lead'},
+  {id:121, nome:'', empresa:'Divert Pet Serviços', email:'', tel:'21 96702-3816', status:'Lead'},
+  {id:122, nome:'', empresa:'Pama Rações', email:'', tel:'21 97187-0954', status:'Lead'},
+  {id:123, nome:'', empresa:'Pet Paluche', email:'', tel:'11 97413-7440', status:'Lead'},
+  {id:124, nome:'', empresa:'Pet Golden Clínica Veterinária', email:'', tel:'63 3025-5001', status:'Lead'},
+  {id:125, nome:'', empresa:'FN Pets', email:'', tel:'16 99419-8029', status:'Lead'},
+  {id:126, nome:'', empresa:'Pet Shop Girassol', email:'', tel:'49 8870-8226', status:'Lead'},
+  {id:127, nome:'', empresa:'Pimp My Pet', email:'', tel:'31 9907-7496', status:'Lead'},
+  {id:128, nome:'', empresa:'Terra dos Pets', email:'', tel:'11 94026-8029', status:'Lead'},
+  {id:129, nome:'', empresa:'Pet Center Matos SBC', email:'', tel:'11 99974-2251', status:'Lead'},
+  {id:130, nome:'', empresa:'São Francisco Pet Center', email:'', tel:'11 96333-5453', status:'Lead'},
+  {id:131, nome:'', empresa:'Central Pet', email:'', tel:'11 98649-5157', status:'Lead'},
+  {id:132, nome:'', empresa:'Map Analia Franco Pet Shop', email:'', tel:'11 2028-7456', status:'Lead'},
+  {id:133, nome:'', empresa:'Hiperzoo', email:'', tel:'', status:'Lead'},
+  {id:134, nome:'', empresa:'S4Pets São Mateus', email:'', tel:'93029-4043', status:'Lead'},
+  {id:135, nome:'Eduardo Dias de Souza', empresa:'', email:'', tel:'15 98151-4037', status:'Lead'},
+  {id:136, nome:'', empresa:'Pull Pet', email:'', tel:'16 99456-0200', status:'Lead'},
+  {id:137, nome:'', empresa:'Gatolândia', email:'', tel:'44 99857-4400', status:'Lead'},
+  {id:138, nome:'Adriana Lacerda Fuly', empresa:'', email:'', tel:'12 98248-9455', status:'Lead'},
+  {id:139, nome:'', empresa:'Bichos e Caprichos', email:'', tel:'21 97065-0750', status:'Lead'},
+  {id:140, nome:'Andria Karoline dos Santos', empresa:'', email:'', tel:'43 9117-5342', status:'Lead'},
+  {id:141, nome:'', empresa:'Padaria Pet', email:'', tel:'11 99425-0351', status:'Lead'},
+  {id:142, nome:'Eliza de Souza Cabral', empresa:'', email:'', tel:'27 99613-9840', status:'Lead'},
+  {id:143, nome:'', empresa:'Comercio Padovani Loja 02', email:'', tel:'19 99635-6122', status:'Lead'},
+  {id:144, nome:'Valéria Montenegro', empresa:'Estimulação Pet', email:'', tel:'27 99606-4710', status:'Lead'},
+  {id:145, nome:'', empresa:'Agro & Pets', email:'', tel:'44 9717-0440', status:'Lead'},
+  {id:146, nome:'', empresa:'Armarinho Boa Vista', email:'', tel:'82 99614-8149', status:'Lead'},
+  {id:147, nome:'', empresa:'Pet Shop Reina Pets', email:'', tel:'11 99766-7288', status:'Lead'},
+  {id:148, nome:'', empresa:'Pet Shop Planet Dog', email:'', tel:'55 3222-5861', status:'Lead'},
+  {id:149, nome:'', empresa:'JN Multi', email:'', tel:'11 97311-1172', status:'Lead'},
+  {id:150, nome:'Viviane da Mota Lopes', empresa:'', email:'', tel:'21 96511-1630', status:'Lead'},
+  {id:151, nome:'Thiago Andrade Estevam', empresa:'', email:'', tel:'92 9420-8484', status:'Lead'},
+  {id:152, nome:'', empresa:'San Raphael Produtos Veterinários', email:'', tel:'61 3344-4141', status:'Lead'},
+  {id:153, nome:'', empresa:'Agente Pet', email:'', tel:'11 97355-9300', status:'Lead'},
+  {id:154, nome:'Marcelo Ilha', empresa:'', email:'', tel:'55 9143-0717', status:'Lead'},
+  {id:155, nome:'Marilia Luara Mariano Gomes', empresa:'', email:'', tel:'82 8101-2931', status:'Lead'},
+  {id:156, nome:'', empresa:'Mania de Bicho', email:'', tel:'22 99205-5619', status:'Lead'},
+  {id:157, nome:'', empresa:'Casa dos Gaúchos', email:'', tel:'24 99281-3032', status:'Lead'},
+  {id:158, nome:'', empresa:'Zoo Center Pet Shop', email:'', tel:'47 99188-4079', status:'Lead'},
+  {id:159, nome:'', empresa:'Galvagni & Odorcick', email:'', tel:'66 99234-2200', status:'Lead'},
+  {id:160, nome:'', empresa:'Porto dos Gatos Medicina Felina', email:'', tel:'48 9999-3391', status:'Lead'},
+  {id:161, nome:'', empresa:'Peth - Amor por Bichos', email:'', tel:'64 9911-3361', status:'Lead'},
+  {id:162, nome:'', empresa:'Canis Pet Shop', email:'', tel:'54 99963-0213', status:'Lead'},
+  {id:163, nome:'Aline Oliveira Santos', empresa:'Aline Oliveira Santos Pet Shop', email:'', tel:'11 98608-6939', status:'Lead'},
+  {id:164, nome:'', empresa:'Pet Dog', email:'', tel:'43 9992-4131', status:'Lead'},
+  {id:165, nome:'', empresa:'Bichos e Caprichos Comércio', email:'', tel:'19 99671-7720', status:'Lead'},
+  {id:166, nome:'', empresa:'Paradise Petshop', email:'', tel:'11 97982-4070', status:'Lead'},
+  {id:167, nome:'', empresa:'Female Pet', email:'', tel:'21 99991-2921', status:'Lead'},
+  {id:168, nome:'Milton Henrique Toledo Brito', empresa:'', email:'', tel:'11 97355-9300', status:'Lead'},
+  {id:169, nome:'', empresa:'Petshop Gato.Cao', email:'', tel:'11 97186-0045', status:'Lead'},
+  {id:170, nome:'', empresa:'Mega Pet Rações', email:'', tel:'11 94609-5302', status:'Lead'},
+  {id:171, nome:'', empresa:'Pety Space Pet Shop', email:'', tel:'11 99312-4994', status:'Lead'},
+  {id:172, nome:'', empresa:'Jucão Pet Shop', email:'', tel:'21 99618-8399', status:'Lead'},
+  {id:173, nome:'', empresa:'Best Bicho Pet Store', email:'', tel:'55 9143-0717', status:'Lead'},
+  {id:174, nome:'', empresa:'Atol Pet Shop', email:'', tel:'47 8405-9470', status:'Lead'},
+  {id:175, nome:'', empresa:'Pet Home Centro Veterinário', email:'', tel:'84 98877-8043', status:'Lead'},
+  {id:176, nome:'', empresa:'Zen Animal', email:'', tel:'11 92003-2449', status:'Lead'},
+  {id:177, nome:'', empresa:'Central de Rações', email:'', tel:'54 8165-3826', status:'Lead'},
+  {id:178, nome:'', empresa:'Djeynifer K. R. Araujo - Medicina Veterinária', email:'', tel:'45 9812-6392', status:'Lead'},
+  {id:179, nome:'', empresa:'Cantinho das Rações', email:'', tel:'', status:'Lead'},
+  {id:180, nome:'', empresa:'King Pet Store - Cascavel', email:'', tel:'45 9812-6393', status:'Lead'},
+  {id:181, nome:'', empresa:'Portal Pet Wash', email:'', tel:'44 3029-3060', status:'Lead'},
+  {id:182, nome:'', empresa:'Mundo Rural Agroveterinária', email:'', tel:'11 98562-2450', status:'Lead'},
+  {id:183, nome:'Marcel Antonio de Vecchi', empresa:'', email:'', tel:'14 99792-5211', status:'Lead'},
+  {id:184, nome:'', empresa:'Agentepet', email:'', tel:'11 97355-9300', status:'Lead'},
+  {id:185, nome:'', empresa:'Fort Dog', email:'', tel:'43 4399-8155', status:'Lead'},
+  {id:186, nome:'', empresa:'Abana Rabo Veterinária', email:'', tel:'', status:'Lead'},
+  {id:187, nome:'', empresa:'Hematocentervet', email:'', tel:'16 98836-2441', status:'Lead'},
+  {id:188, nome:'', empresa:'Jaque Pets', email:'', tel:'31 98668-7166', status:'Lead'},
+  {id:189, nome:'', empresa:'M S P de Vasconcelos', email:'', tel:'93 99209-4710', status:'Lead'},
+  {id:190, nome:'', empresa:'Armazém dos Pets', email:'', tel:'47 9987-9950', status:'Lead'},
+  {id:191, nome:'', empresa:'Pet Ipiranga', email:'', tel:'65 99203-0774', status:'Lead'},
+  {id:192, nome:'', empresa:'Pet Instinto Animal', email:'', tel:'', status:'Lead'},
+  {id:193, nome:'', empresa:'Scarmif Comércio', email:'', tel:'11 98613-4104', status:'Lead'},
+  {id:194, nome:'', empresa:'Hospital Veterinário Araujo', email:'', tel:'14 99131-7262', status:'Lead'},
+  {id:195, nome:'', empresa:'Zooloja Arthur Bernardes Filial 02', email:'', tel:'22 99847-5571', status:'Lead'},
+  {id:196, nome:'', empresa:'Gato de Casa', email:'', tel:'54 9615-3534', status:'Lead'},
+  {id:197, nome:'', empresa:'Pet Mix Petshop e Agropecuária', email:'', tel:'47 8440-0379', status:'Lead'},
+  {id:198, nome:'', empresa:'Espaço Vip', email:'', tel:'67 99918-6780', status:'Lead'},
+  {id:199, nome:'', empresa:'Pet Shop Fonseca', email:'', tel:'91 99218-1534', status:'Lead'},
+  {id:200, nome:'', empresa:'Pet Chiarello & Bonetti', email:'', tel:'49 3444-0060', status:'Lead'},
+  {id:201, nome:'', empresa:'Mascotas Pet Shop', email:'', tel:'82 9829-3709', status:'Lead'},
+  {id:202, nome:'', empresa:'Multivarejo Pet Betania', email:'', tel:'31 9134-3197', status:'Lead'},
+  {id:203, nome:'', empresa:'Praça dos Cachorros', email:'', tel:'11 98044-0422', status:'Lead'},
+  {id:204, nome:'Joyce Mergulhão de Araújo', empresa:'', email:'', tel:'21 99799-2139', status:'Lead'},
+  {id:205, nome:'', empresa:'Usfel Shop', email:'', tel:'92 99420-8482', status:'Lead'},
+  {id:206, nome:'', empresa:'Animalle', email:'', tel:'31 97112-2455', status:'Lead'},
+  {id:207, nome:'', empresa:'Casa Veterinária Senhor do Bonfim', email:'', tel:'85 98866-7055', status:'Lead'},
+  {id:208, nome:'Nataliana Rodrigues Castro França', empresa:'', email:'', tel:'62 9604-7580', status:'Lead'},
+  {id:209, nome:'', empresa:'Casa dos Fazendeiro', email:'', tel:'84 9682-7128', status:'Lead'},
+  {id:210, nome:'', empresa:'Uai Pet Estética Animal', email:'', tel:'17 99138-8449', status:'Lead'},
+  {id:211, nome:'', empresa:'Spaik Pet & Aquarismo', email:'', tel:'15 99792-8310', status:'Lead'},
+  {id:212, nome:'', empresa:'Boutique Pet Lucky Jr', email:'', tel:'21 99584-0382', status:'Lead'},
+  {id:213, nome:'Giani Batista da Silva', empresa:'', email:'', tel:'32 99131-3542', status:'Lead'},
+  {id:214, nome:'', empresa:'Gulliver Pet Store', email:'', tel:'11 98608-6939', status:'Lead'},
+  {id:215, nome:'', empresa:'Happy Play Dogs', email:'', tel:'11 91589-6901', status:'Lead'},
+  {id:216, nome:'', empresa:'Pit Pet Jardim', email:'', tel:'11 99667-5453', status:'Lead'},
+  {id:217, nome:'', empresa:'Nivelles Medicina Felina', email:'', tel:'61 98383-4133', status:'Lead'},
+  {id:218, nome:'', empresa:'Gatices', email:'', tel:'54 99959-8118', status:'Lead'},
+  {id:219, nome:'', empresa:'CV SOS Vet Pet Shop', email:'', tel:'47 99949-7989', status:'Lead'},
+  {id:220, nome:'', empresa:'Citta Petshop', email:'', tel:'21 98046-6140', status:'Lead'},
+  {id:221, nome:'', empresa:'Via Cat', email:'', tel:'62 99809-5859', status:'Lead'},
+  {id:222, nome:'', empresa:'Simpáticão Pet Shop', email:'', tel:'35 99772-5119', status:'Lead'},
+  {id:223, nome:'', empresa:'Lotus Consig Promotora de Vendas', email:'', tel:'11 98918-1918', status:'Lead'},
+  {id:224, nome:'', empresa:'Paraíso Pet', email:'', tel:'43 9606-9984', status:'Lead'},
+  {id:225, nome:'', empresa:'Pet Shop Lojanimal', email:'', tel:'51 9302-4367', status:'Lead'},
+  {id:226, nome:'', empresa:'Sementes da Terra', email:'', tel:'47 8821-0204', status:'Lead'},
+  {id:227, nome:'', empresa:'Dog Inbox', email:'', tel:'67 8135-2000', status:'Lead'},
+  {id:228, nome:'', empresa:'Open House Distribuidora de Rações', email:'', tel:'22 99847-5571', status:'Lead'},
+  {id:229, nome:'', empresa:'Ilha & Pina', email:'', tel:'55 99143-0717', status:'Lead'},
+  {id:230, nome:'', empresa:'Pet Anima Shop', email:'', tel:'21 98344-3594', status:'Lead'},
+  {id:231, nome:'', empresa:'Baruc', email:'', tel:'49 9181-9627', status:'Lead'},
+  {id:232, nome:'', empresa:'Plaza Pets Oratório', email:'', tel:'11 99712-1884', status:'Lead'},
+  {id:233, nome:'', empresa:'D R Avelino Pet Shop', email:'', tel:'34 98412-3132', status:'Lead'},
+  {id:234, nome:'', empresa:'Gatices Hospital Veterinário e Cat Store', email:'', tel:'54 99959-8118', status:'Lead'},
+  {id:235, nome:'', empresa:'Ortiz & Ferreira', email:'', tel:'68 99954-4882', status:'Lead'},
+  {id:236, nome:'', empresa:'Espaço Vip Saúde e Estética Animal', email:'', tel:'67 99918-6780', status:'Lead'},
+  {id:237, nome:'', empresa:'Alves & Moreno Pet Shop', email:'', tel:'48 9638-1810', status:'Lead'},
+  {id:238, nome:'', empresa:'C.R.S.C. Pet Shop e Serviços', email:'', tel:'11 96787-1893', status:'Lead'},
+  {id:239, nome:'', empresa:'Vida Pet Comércio de Produtos Veterinários', email:'', tel:'91 91235452', status:'Lead'},
+  {id:240, nome:'', empresa:'Ame Mais Pet Center', email:'', tel:'65 9950-6230', status:'Lead'},
+  {id:241, nome:'', empresa:'Iggy Petshop', email:'', tel:'11 97238-3413', status:'Lead'},
+  {id:242, nome:'', empresa:'Pet Dog Inbox', email:'', tel:'67 99860-3413', status:'Lead'},
+  {id:243, nome:'', empresa:'V L C de Luca', email:'', tel:'43 9146-7810', status:'Lead'},
+  {id:244, nome:'', empresa:'Melo & Maciel Clínica Veterinária', email:'', tel:'61 9506-2630', status:'Lead'},
+  {id:245, nome:'', empresa:'Nilce Elisabeth de Novais Pet Shop', email:'', tel:'11 98858-3899', status:'Lead'},
+  {id:246, nome:'Bruna Vargas da Silva', empresa:'', email:'', tel:'54 9615-3534', status:'Lead'},
+  {id:247, nome:'', empresa:'Zee Now - Curitiba', email:'', tel:'21 99899-8239', status:'Lead'},
+  {id:248, nome:'', empresa:'Pet Shop Dog Dourados', email:'', tel:'67 8135-2000', status:'Lead'},
+  {id:249, nome:'Daniela Klein da Silva', empresa:'', email:'', tel:'11 95951-3865', status:'Lead'},
+  {id:250, nome:'', empresa:'Pets e Prosa Atendimento Veterinário', email:'', tel:'31 9289-3895', status:'Lead'},
+  {id:251, nome:'', empresa:'Juliana Savio ME', email:'', tel:'49 9161-7890', status:'Lead'},
+  {id:252, nome:'', empresa:'K J F Lelis Pet', email:'', tel:'91 99218-1534', status:'Lead'},
+  {id:253, nome:'', empresa:'Supermercado Agrícola Lopes', email:'', tel:'19 99132-5924', status:'Lead'},
+  {id:254, nome:'', empresa:'Lotus Consig', email:'', tel:'11 98918-1918', status:'Lead'},
+  {id:255, nome:'', empresa:'Banho e Tosa Diamante', email:'', tel:'48 99915-7296', status:'Lead'},
+  {id:256, nome:'', empresa:'Pet LA Acessórios', email:'', tel:'15 98141-8115', status:'Lead'},
+  {id:257, nome:'Debora Nazaré dos Santos Balarini', empresa:'', email:'', tel:'11 99948-6741', status:'Lead'},
+  {id:258, nome:'Ariane Renata Gianlorenco', empresa:'', email:'', tel:'11 99779-1876', status:'Lead'},
+  {id:259, nome:'Mariana Eduarda Brod', empresa:'', email:'', tel:'45 8803-1331', status:'Lead'},
+  {id:260, nome:'', empresa:'Mysa Pet', email:'', tel:'31 99187-6674', status:'Lead'},
+  {id:261, nome:'', empresa:'P. V. Brito Pet Shop', email:'', tel:'13 98183-0393', status:'Lead'},
+  {id:262, nome:'Tatiane Zirr Moreira', empresa:'', email:'', tel:'12 98808-2644', status:'Lead'},
+  {id:263, nome:'', empresa:'MSP de Vasconcelos - Pet Shop', email:'', tel:'93 9209-4710', status:'Lead'},
+  {id:264, nome:'', empresa:'C. R. S. C. Pet Shop e Serviços', email:'', tel:'11 96786-1893', status:'Lead'},
+  {id:265, nome:'', empresa:'Petland Embaré', email:'', tel:'13 99168-0203', status:'Lead'},
+  {id:266, nome:'Caren Franco Goulart Gouveia', empresa:'', email:'', tel:'19 99833-6417', status:'Lead'},
+  {id:267, nome:'Giovani Fernando Araujo', empresa:'', email:'', tel:'14 99131-7262', status:'Lead'},
+  {id:268, nome:'', empresa:'Caoveniência Alves', email:'', tel:'64 9923-8898', status:'Lead'},
+  {id:269, nome:'', empresa:'Gato Preto Vet Serviços e Comércio', email:'', tel:'83 99117-5858', status:'Lead'},
+  {id:270, nome:'', empresa:'Pet Town Moema', email:'', tel:'11 98989-5246', status:'Lead'},
+  {id:271, nome:'Flaviane Aparecida da Silva', empresa:'', email:'', tel:'31 99668-3570', status:'Lead'},
+  {id:272, nome:'', empresa:'Bhering Pet Shop', email:'', tel:'11 97657-2772', status:'Lead'},
+  {id:273, nome:'E. de Souza e Silva', empresa:'', email:'', tel:'95 8123-9910', status:'Lead'},
+  {id:274, nome:'Wilius Cerbino Fernandes Correa', empresa:'', email:'', tel:'21 992-3655', status:'Lead'},
+  {id:275, nome:'', empresa:'Cantinho Pet', email:'', tel:'86 99987-2787', status:'Lead'},
+  {id:276, nome:'', empresa:'Pet Shop Royal', email:'', tel:'64 99228-0521', status:'Lead'},
+  {id:277, nome:'Rubens Tomazini Junior', empresa:'', email:'', tel:'77 98803-1257', status:'Lead'},
+  {id:278, nome:'', empresa:'Nutrial Pet Center', email:'', tel:'11 99771-3560', status:'Lead'},
+  {id:279, nome:'', empresa:'Orsati & Orsati', email:'', tel:'11 94610-6039', status:'Lead'},
+  {id:280, nome:'Erica Miranda', empresa:'', email:'', tel:'13 99743-6910', status:'Lead'},
+  {id:281, nome:'', empresa:'Clínica Veterinária Soul Pet Vet', email:'', tel:'31 2512-0056', status:'Lead'},
+  {id:282, nome:'', empresa:'Las Patinhas Pet Store', email:'', tel:'85 98940-4099', status:'Lead'},
+  {id:283, nome:'Catia de Lara Carvalho Rego', empresa:'', email:'', tel:'11 97982-4070', status:'Lead'},
+  {id:284, nome:'', empresa:'Calm Dog Pet Shop e Veterinária', email:'', tel:'21 99354-9053', status:'Lead'},
+  {id:285, nome:'', empresa:'A Capeleti Veterinária e Comércio', email:'', tel:'66 98429-3696', status:'Lead'},
+  {id:286, nome:'', empresa:'J D O Raposo', email:'', tel:'91 8522-0505', status:'Lead'},
+  {id:287, nome:'', empresa:'Armazém Pet JF', email:'', tel:'32 9963-0191', status:'Lead'},
+  {id:288, nome:'', empresa:'Animalize Comércio de Produtos de Petshop', email:'', tel:'11 98643-8409', status:'Lead'},
+  {id:289, nome:'', empresa:'La Pet Shop', email:'', tel:'84 8184-8945', status:'Lead'},
+  {id:290, nome:'', empresa:'Estação da Ração', email:'', tel:'54 9911-9134', status:'Lead'},
+  {id:291, nome:'', empresa:'MR Aguiar Petshop', email:'', tel:'51 98053-2823', status:'Lead'},
+  {id:292, nome:'Thiago Andrade Estevam', empresa:'', email:'', tel:'92 9420-8484', status:'Lead'},
+  {id:293, nome:'Leticia Goedert Souza', empresa:'', email:'', tel:'49 99147-7007', status:'Lead'},
+  {id:294, nome:'', empresa:'Cat\'s House', email:'', tel:'21 97232-4489', status:'Lead'},
+  {id:295, nome:'Tatiane Thome Zanin', empresa:'', email:'', tel:'61 9376-8690', status:'Lead'},
+  {id:296, nome:'', empresa:'Casa dos Criadores Comércio', email:'', tel:'83 99146-8297', status:'Lead'},
+  {id:297, nome:'', empresa:'Animalle Mundo Pet', email:'', tel:'31 97112-2455', status:'Lead'},
+  {id:298, nome:'', empresa:'Tecamel Comércio', email:'', tel:'11 91116-4917', status:'Lead'},
+  {id:299, nome:'', empresa:'Pet Shop da Andiara II', email:'', tel:'64 9909-8128', status:'Lead'},
+  {id:300, nome:'Aline Oliveira Santos', empresa:'Aline Oliveira Santos Pet Shop', email:'', tel:'11 98957-0984', status:'Lead'},
+  {id:301, nome:'', empresa:'Petboss Praiamar Pet Shop', email:'', tel:'11 96967-1844', status:'Lead'},
+  {id:302, nome:'', empresa:'Pet Shop Cabofriense', email:'', tel:'22 97402-3930', status:'Lead'},
+  {id:303, nome:'Lorena Finassi Simoes Luzenti', empresa:'', email:'', tel:'16 98137-3281', status:'Lead'},
+  {id:304, nome:'', empresa:'Petland Pompeia', email:'', tel:'13 97803-0909', status:'Lead'},
+  {id:305, nome:'', empresa:'Pordeus & Bento Comércio de Rações', email:'', tel:'83 9357-6360', status:'Lead'},
+  {id:306, nome:'', empresa:'Donachica.cat Distribuidora', email:'', tel:'11 97526-1153', status:'Lead'},
+  {id:307, nome:'', empresa:'Bennati Serviços Veterinários', email:'', tel:'11 96646-8336', status:'Lead'},
+  {id:308, nome:'', empresa:'Soul Cat Para Gatos', email:'', tel:'32 8415-9730', status:'Lead'},
+  {id:309, nome:'', empresa:'Borges & Gonçalves - Alimentos e Artigos Para Animais', email:'', tel:'15 99701-6947', status:'Lead'},
+  {id:310, nome:'Natalia Anjo Roldao', empresa:'', email:'', tel:'11 5611-6246', status:'Lead'},
+  {id:311, nome:'Elaine Regina Cavallari Garcia', empresa:'', email:'', tel:'14 99773-7607', status:'Lead'},
+  {id:312, nome:'', empresa:'Tutti Frutti Pet Shop', email:'', tel:'11 99229-8258', status:'Lead'},
+  {id:313, nome:'', empresa:'Barreira Grande Comercial Pet-Shop', email:'', tel:'11 95558-1634', status:'Lead'},
+  {id:314, nome:'Maria Aparecida Raudos', empresa:'', email:'', tel:'47 3028-1730', status:'Lead'},
+  {id:315, nome:'Vicente de Paula Lima Neto', empresa:'', email:'', tel:'47 99960-1515', status:'Lead'},
+  {id:316, nome:'Carina Pavanelli Verra', empresa:'', email:'', tel:'16 99144-0010', status:'Lead'},
+  {id:317, nome:'', empresa:'Pet Shop Yamamoto', email:'', tel:'69 99348-1601', status:'Lead'},
+  {id:318, nome:'', empresa:'Cavagnoli & Ropke', email:'', tel:'54 9973-6208', status:'Lead'},
+  {id:319, nome:'Cristiane Mitie Kubo Dantas', empresa:'', email:'', tel:'14 99143-4310', status:'Lead'},
+  {id:320, nome:'', empresa:'Agro Cria Pet Center', email:'', tel:'64 9225-4656', status:'Lead'},
+  {id:321, nome:'', empresa:'L.C.Stefanes Comércio e Serviço', email:'', tel:'84 98174-0404', status:'Lead'},
+  {id:322, nome:'', empresa:'Pako - Comércio de Rações', email:'', tel:'11 99183-5171', status:'Lead'},
+  {id:323, nome:'', empresa:'Stecca & Ferreira', email:'', tel:'62 99966-7221', status:'Lead'},
+  {id:324, nome:'', empresa:'Comércio de Produtos Veterinários Zoo Center HCVB', email:'', tel:'47 99188-4079', status:'Lead'},
+  {id:325, nome:'', empresa:'Aquino & Aquino Hospedagem Animal', email:'', tel:'16 99733-1847', status:'Lead'},
+  {id:326, nome:'', empresa:'Amicus Canis', email:'', tel:'61 99644-6750', status:'Lead'},
+  {id:327, nome:'', empresa:'Fava e Belchior', email:'', tel:'98 98829-9820', status:'Lead'},
+  {id:328, nome:'Graziele Franhan Dias', empresa:'', email:'', tel:'11 94082-7414', status:'Lead'},
+  {id:329, nome:'', empresa:'K.L. Comércio e Serviços Veterinários', email:'', tel:'71 9985-9528', status:'Lead'},
+  {id:330, nome:'', empresa:'Dog Charme Center', email:'', tel:'71 99977-5905', status:'Lead'},
+  {id:331, nome:'Paulo Eduardo Charone Bitar Junior', empresa:'', email:'', tel:'61 98165-4941', status:'Lead'},
+  {id:332, nome:'Gláucia de Souza Gonçalves', empresa:'', email:'', tel:'67 99912-9193', status:'Lead'},
+  {id:333, nome:'', empresa:'Marcelo Neves Duarte', email:'', tel:'61 8133-7735', status:'Lead'},
+  {id:334, nome:'', empresa:'R F N Morais', email:'', tel:'98 98295-5468', status:'Lead'},
+  {id:335, nome:'', empresa:'R Moura Artigos e Alimentos Para Animais', email:'', tel:'11 99593-6518', status:'Lead'},
+  {id:336, nome:'Umberto de Carvalho Aranha', empresa:'', email:'', tel:'11 99232-4919', status:'Lead'},
+  {id:337, nome:'', empresa:'TTWW Comércio', email:'', tel:'98 98285-0044', status:'Lead'},
+  {id:338, nome:'', empresa:'Clínica Veterinária Boa Esperança', email:'', tel:'18 99701-5663', status:'Lead'},
+  {id:339, nome:'Luciana Zimmerman', empresa:'', email:'', tel:'11 95775-8427', status:'Lead'},
+  {id:340, nome:'', empresa:'Macapet', email:'', tel:'93 9114-9579', status:'Lead'},
+  {id:341, nome:'Maridelma de Fatima Pereira', empresa:'', email:'', tel:'11 95946-2669', status:'Lead'},
+  {id:342, nome:'', empresa:'Dama Pet Clube', email:'', tel:'11 94970-2899', status:'Lead'},
+  {id:343, nome:'Joseane Lopes de Araújo', empresa:'', email:'', tel:'11 95801-8154', status:'Lead'},
+  {id:344, nome:'Eliane Cristina Piva Sprega', empresa:'', email:'', tel:'11 96419-3694', status:'Lead'},
+  {id:345, nome:'', empresa:'F. S. Felipe Rações', email:'', tel:'18 99616-6207', status:'Lead'},
+  {id:346, nome:'', empresa:'Animalia Pet Shop e Clínica Veterinária', email:'', tel:'64 99923-8898', status:'Lead'},
+  {id:347, nome:'', empresa:'Durante Vet Consultório Veterinário', email:'', tel:'48 98812-9010', status:'Lead'},
+  {id:348, nome:'Thaylaine da Silva Santos Gois', empresa:'', email:'', tel:'15 99792-8310', status:'Lead'},
+  {id:349, nome:'', empresa:'Pelos e Bichos Clínica Veterinária', email:'', tel:'31 97151-1299', status:'Lead'},
+  {id:350, nome:'', empresa:'Pet & Vet Santoli Clínica Veterinária', email:'', tel:'11 95385-0571', status:'Lead'},
+  {id:351, nome:'Laura de Araújo Marques', empresa:'', email:'', tel:'71 99969-7004', status:'Lead'},
+  {id:352, nome:'', empresa:'Reino Animal Comércio de Rações', email:'', tel:'48 9940-0071', status:'Lead'},
+  {id:353, nome:'', empresa:'Centro Veterinário e Pet-Shop Jardim da Saúde', email:'', tel:'11 99323-8385', status:'Lead'},
+  {id:354, nome:'', empresa:'Bibi Pet Store', email:'', tel:'11 99421-9379', status:'Lead'},
+  {id:355, nome:'', empresa:'Gustavo Raicyki Zilli', email:'', tel:'49 99982-3319', status:'Lead'},
+  {id:356, nome:'', empresa:'Palácio Animal Clínica Veterinária', email:'', tel:'92 99165-1234', status:'Lead'},
+  {id:357, nome:'', empresa:'Clube do Pet & Veterinária', email:'', tel:'61 99570-6400', status:'Lead'},
+  {id:358, nome:'', empresa:'Castro e Morais Representações', email:'', tel:'31 99811-5265', status:'Lead'},
+  {id:359, nome:'Jesse Pacheco Gomes', empresa:'', email:'', tel:'81 9580-5824', status:'Lead'},
+  {id:360, nome:'Reuben Demontiezo Mourão', empresa:'', email:'', tel:'86 98190-2813', status:'Lead'},
+  {id:361, nome:'Misleine Andrade da Silva Vilela Pinto', empresa:'', email:'', tel:'12 98868-2121', status:'Lead'},
+  {id:362, nome:'', empresa:'Veterinária Home Health Care', email:'', tel:'11 98743-0858', status:'Lead'},
+  {id:363, nome:'Monizze Brasserotto Miranda', empresa:'', email:'', tel:'11 96462-4309', status:'Lead'},
+  {id:364, nome:'', empresa:'Clinicão Veterinária', email:'', tel:'24 97404-0478', status:'Lead'},
+  {id:365, nome:'', empresa:'Abud e Ribeiro Veterinária', email:'', tel:'37 99866-1127', status:'Lead'},
+  {id:366, nome:'Andressa Caroline de Oliveira', empresa:'', email:'', tel:'92 99158-5857', status:'Lead'},
+  {id:367, nome:'', empresa:'CFM Atividades Veterinárias', email:'', tel:'81 99888-8978', status:'Lead'},
+  {id:368, nome:'', empresa:'Supermercado Agrícola Lopes', email:'', tel:'19 99132-5924', status:'Lead'},
+  {id:369, nome:'', empresa:'Mariana Bedeschi Cavalcante', email:'', tel:'11 98179-4158', status:'Lead'},
+  {id:370, nome:'', empresa:'DH Petshop', email:'', tel:'14 99667-1532', status:'Lead'},
+  {id:371, nome:'', empresa:'Mi-Au Centro Clínico Veterinário', email:'', tel:'48 99613-2126', status:'Lead'},
+  {id:372, nome:'', empresa:'C K Comércio de Produtos Veterinários', email:'', tel:'64 99982-0320', status:'Lead'},
+  {id:373, nome:'', empresa:'Cersul Rações e Cereais', email:'', tel:'67 9299-0603', status:'Lead'},
+  {id:374, nome:'', empresa:'BN Vet', email:'', tel:'35 98864-0702', status:'Lead'},
+  {id:375, nome:'Cleomar Paulo Oliveira Rodrigues', empresa:'', email:'', tel:'89 9793-3555', status:'Lead'},
+  {id:376, nome:'', empresa:'Massumi Sasada Tsuji', email:'', tel:'11 96147-9689', status:'Lead'},
+  {id:377, nome:'Renata Agra de Lima', empresa:'', email:'', tel:'62 99646-9834', status:'Lead'},
+  {id:378, nome:'', empresa:'Grovic Rações', email:'', tel:'31 99777-3395', status:'Lead'},
+  {id:379, nome:'', empresa:'Anely Comércio de Rações', email:'', tel:'11 99420-5870', status:'Lead'},
+  {id:380, nome:'', empresa:'Atacadão da Ração', email:'', tel:'47 99900-9081', status:'Lead'},
+  {id:381, nome:'', empresa:'Furquim e Moreira Comércio e Serviço de Pet Shop', email:'', tel:'41 99625-7157', status:'Lead'},
+  {id:382, nome:'', empresa:'JJ Comércio de Rações', email:'', tel:'11 99559-2755', status:'Lead'},
+  {id:383, nome:'', empresa:'Vet Labor Comércio e Serviços Pet', email:'', tel:'33 98804-0913', status:'Lead'},
+  {id:384, nome:'Larissa Marques Freires Rodrigues', empresa:'', email:'', tel:'85 99697-4333', status:'Lead'},
+  {id:385, nome:'', empresa:'Vetus Clínica Veterinária e Pet Shop', email:'', tel:'62 98214-8573', status:'Lead'},
+  {id:386, nome:'Pamela Raieli Pinheiro Moreira', empresa:'', email:'', tel:'74 99818-5507', status:'Lead'},
+  {id:387, nome:'', empresa:'Meu Pet Store', email:'', tel:'93 99143-2627', status:'Lead'},
+  {id:388, nome:'Vitor H C Bueno', empresa:'', email:'', tel:'34 99777-4300', status:'Lead'},
+  {id:389, nome:'Tania Cristina Batista Camilio', empresa:'', email:'', tel:'19 99778-0571', status:'Lead'},
+  {id:390, nome:'', empresa:'Comercial Aguiar Botucatu', email:'', tel:'14 99146-6961', status:'Lead'},
+  {id:391, nome:'Barbara Rotta Dalcanale', empresa:'', email:'', tel:'51 98159-1817', status:'Lead'},
+  {id:392, nome:'', empresa:'Spa Pet Hotel', email:'', tel:'67 98418-0577', status:'Lead'},
+  {id:393, nome:'', empresa:'Dantas & Fonseca Agropecuária e Pet Shop', email:'', tel:'47 99169-9760', status:'Lead'},
+  {id:394, nome:'Alessandra Gigliotti', empresa:'', email:'', tel:'14 99650-1640', status:'Lead'},
+  {id:395, nome:'', empresa:'Pett Home Navegantes', email:'', tel:'47 99610-3699', status:'Lead'},
+  {id:396, nome:'', empresa:'Pet Shop Amigo Animal', email:'', tel:'51 98594-3552', status:'Lead'},
+  {id:397, nome:'', empresa:'Armazém Pet JF', email:'', tel:'32 9963-0191', status:'Lead'},
+  {id:398, nome:'', empresa:'Marreiro Pet Center', email:'', tel:'85 99275-0356', status:'Lead'},
+  {id:399, nome:'', empresa:'Multipets Pet Shop', email:'', tel:'67 99634-1336', status:'Lead'},
+  {id:400, nome:'', empresa:'P E Alves Lopes', email:'', tel:'85 99151-5871', status:'Lead'},
+  {id:401, nome:'', empresa:'Muito Beeem Magazine', email:'', tel:'11 97119-1173', status:'Lead'},
+  {id:402, nome:'', empresa:'Itaim Paulista Pet Center', email:'', tel:'11 97776-3315', status:'Lead'},
+  {id:403, nome:'Manuela Stein Entringer de Almeida Costa', empresa:'', email:'', tel:'27 9810-8495', status:'Lead'},
+  {id:404, nome:'Leticia Paolini Capra Cassiano', empresa:'', email:'', tel:'11 99163-4734', status:'Lead'},
+  {id:405, nome:'Elaine Cristina Martins Lima', empresa:'', email:'', tel:'11 95749-1232', status:'Lead'},
+  {id:406, nome:'', empresa:'Clínica Veterinária Casa Pet Piraju', email:'', tel:'14 99800-2809', status:'Lead'},
+  {id:407, nome:'', empresa:'Vet-4 Serviços Veterinários', email:'', tel:'11 98577-7747', status:'Lead'},
+  {id:408, nome:'', empresa:'N Yuki Enokida - Cat Store', email:'', tel:'44 99857-4400', status:'Lead'},
+  {id:409, nome:'Maria Irene de Oliveira', empresa:'', email:'', tel:'11 95910-7104', status:'Lead'},
+  {id:410, nome:'', empresa:'Pet Fellas Comércio e Serviços Para Animais', email:'', tel:'11 98430-6763', status:'Lead'},
+  {id:411, nome:'Paloma Ferreira dos Santos', empresa:'', email:'', tel:'62 98454-3105', status:'Lead'},
+  {id:412, nome:'Daniele C.F de Souza Veterinária', empresa:'', email:'', tel:'15 9973-8971', status:'Lead'},
+  {id:413, nome:'Claudia Maria Cabral', empresa:'', email:'', tel:'35 9984-4362', status:'Lead'},
+  {id:414, nome:'Carmela Alessandra Petito', empresa:'', email:'', tel:'11 98845-5116', status:'Lead'},
+  {id:415, nome:'', empresa:'HZ Transportes Distribuição e Comércio', email:'', tel:'49 98835-7666', status:'Lead'},
+  {id:416, nome:'', empresa:'Liga dos Bichos Comércio e Serviços', email:'', tel:'11 94021-2958', status:'Lead'},
+  {id:417, nome:'', empresa:'JG Ribeiro Pet Shop', email:'', tel:'11 95441-7866', status:'Lead'},
+  {id:418, nome:'Thaiza Rangel de Calazans', empresa:'', email:'', tel:'21 98098-6692', status:'Lead'},
+  {id:419, nome:'Flavia Helena Recalde Acorci', empresa:'', email:'', tel:'67 9639-1476', status:'Lead'},
+  {id:420, nome:'', empresa:'Latimia Hospedagem e Embelezamento para Pets', email:'', tel:'11 95226-0031', status:'Lead'},
+  {id:421, nome:'', empresa:'Centro Veterinário Paraíso', email:'', tel:'11 94707-4033', status:'Lead'},
+  {id:422, nome:'', empresa:'T D Rodrigues', email:'', tel:'66 99281-4032', status:'Lead'},
+  {id:423, nome:'', empresa:'Crozatti & Gonçalves AAA', email:'', tel:'15 99716-5676', status:'Lead'},
+  {id:424, nome:'', empresa:'Agro Santo Produtos Agropecuários', email:'', tel:'24 99928-4643', status:'Lead'},
+  {id:425, nome:'', empresa:'Clínica Veterinária Amor de Patas RP', email:'', tel:'16 99434-1007', status:'Lead'},
+  {id:426, nome:'', empresa:'Casa do Sitiante Extrema', email:'', tel:'35 99151-8984', status:'Lead'},
+  {id:427, nome:'', empresa:'JFM - Veterinária', email:'', tel:'11 97580-2231', status:'Lead'},
+  {id:428, nome:'', empresa:'Shalon Núcleo de Assistência à Saúde e Estética Animal', email:'', tel:'11 99899-2122', status:'Lead'},
+  {id:429, nome:'', empresa:'Anima Pet Center', email:'', tel:'11 98246-1984', status:'Lead'},
+  {id:430, nome:'', empresa:'Pet Ilhabela Comércio de Rações e Acessórios', email:'', tel:'13 98111-6732', status:'Lead'},
+  {id:431, nome:'Josue Marcos Regino', empresa:'', email:'', tel:'19 99826-8108', status:'Lead'},
+  {id:432, nome:'', empresa:'JCS Comércio e Rações', email:'', tel:'41 9574-0671', status:'Lead'},
+  {id:433, nome:'Leoderi Pereira Viana', empresa:'', email:'', tel:'55 8401-2505', status:'Lead'},
+  {id:434, nome:'', empresa:'Diamante Comércio', email:'', tel:'48 99696-1477', status:'Lead'},
+  {id:435, nome:'Nivaldo J. Sedenho', empresa:'', email:'', tel:'18 99751-6614', status:'Lead'},
+  {id:436, nome:'', empresa:'Pet Care SJC', email:'', tel:'12 98823-8689', status:'Lead'},
+  {id:437, nome:'Marianede Almeida Boeira', empresa:'', email:'', tel:'54 99172-0657', status:'Lead'},
+  {id:438, nome:'', empresa:'IVE Pet Shop', email:'', tel:'54 9200-0412', status:'Lead'},
+  {id:439, nome:'', empresa:'Pet Shop Molegão', email:'', tel:'51 3336-5114', status:'Lead'},
+  {id:440, nome:'', empresa:'Magic Animal', email:'', tel:'11 96673-3309', status:'Lead'},
+  {id:441, nome:'', empresa:'Família Pet Shop', email:'', tel:'83 99979-9110', status:'Lead'},
+  {id:442, nome:'', empresa:'Espaço Gatos Consultório Veterinário', email:'', tel:'54 99263-3153', status:'Lead'},
+  {id:443, nome:'', empresa:'Laicão Comércio de Artigos Para Animais', email:'', tel:'11 99213-1241', status:'Lead'},
+  {id:444, nome:'', empresa:'Minie Pet Shop', email:'', tel:'51 9256-8182', status:'Lead'},
+  {id:445, nome:'', empresa:'Petfarma de Friburgo', email:'', tel:'22 99102-3921', status:'Lead'},
+  {id:446, nome:'', empresa:'JCG Serviços Veterinários', email:'', tel:'49 8877-4377', status:'Lead'},
+  {id:447, nome:'', empresa:'Consultório Veterinário Ionara', email:'', tel:'48 98856-7790', status:'Lead'},
+  {id:448, nome:'', empresa:'ACW Comercial Agropecuária', email:'', tel:'54 99932-0543', status:'Lead'},
+  {id:449, nome:'', empresa:'Tassia Panetto Neto', email:'', tel:'27 99249-2240', status:'Lead'},
+  {id:450, nome:'', empresa:'Vitalia Medicina Felina', email:'', tel:'49 9952-1513', status:'Lead'},
+  {id:451, nome:'Eddoardo Loewenthal', empresa:'', email:'', tel:'11 91326-1141', status:'Lead'},
+  {id:452, nome:'', empresa:'Rosely J. Rocha Clínica Veterinária', email:'', tel:'21 97008-7210', status:'Lead'},
+  {id:453, nome:'', empresa:'Vilalldogs Pet Shop', email:'', tel:'11 99873-1008', status:'Lead'},
+  {id:454, nome:'', empresa:'Supermercado Bahamas S/A', email:'', tel:'41 9611-8647', status:'Lead'},
+  {id:455, nome:'', empresa:'Bubapets Comercial', email:'', tel:'19 99927-0297', status:'Lead'},
+  {id:456, nome:'', empresa:'Pinto e Soares Veterinária', email:'', tel:'18 99653-3835', status:'Lead'},
+  {id:457, nome:'', empresa:'Espaco Vip Saude e Estetica Animal', email:'', tel:'67 99918-6780', status:'Lead'},
+  {id:458, nome:'', empresa:'Muito Beeem Magazine', email:'', tel:'11 97119-1173', status:'Lead'},
+];
+
+// Mescla contatos base com edições/adições salvas no localStorage
+function loadContacts(){
+  const saved=load(K.c);
+  const baseIds=new Set(BASE_CONTACTS.map(c=>c.id));
+  // Aplica edições salvas sobre os contatos base
+  const merged=BASE_CONTACTS.map(b=>{
+    const s=saved.find(x=>x.id===b.id);
+    return s||b;
+  });
+  // Adiciona contatos novos criados pelo usuário (ids acima dos base)
+  saved.filter(x=>!baseIds.has(x.id)).forEach(x=>merged.push(x));
+  return merged;
+}
+
+let contacts=loadContacts(),deals=load(K.d),hist=load(K.h),fus=load(K.f);
+
+if(!deals.length){deals=[];save(K.d,deals)}
+if(!hist.length){hist=[];save(K.h,hist)}
+if(!fus.length){fus=[];save(K.f,fus)}
+
+const initials=n=>n.split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const fmtVal=v=>'R$ '+Number(v).toLocaleString('pt-BR');
+const fmtDate=d=>{if(!d)return '';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const today=()=>new Date().toISOString().split('T')[0];
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function go(page){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('[onclick^="go("]').forEach(n=>{if(n.getAttribute('onclick')===`go('${page}')`)n.classList.add('active')});
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+page).classList.add('active');
+  if(page==='contatos')renderContatos();
+  if(page==='pipeline')renderKanban();
+  if(page==='historico')renderHist();
+  if(page==='followup')renderFu();
+  if(page==='dashboard')renderDash();
+}
+
+function openModal(t){document.getElementById('modal-'+t).classList.add('open')}
+function closeModal(t){document.getElementById('modal-'+t).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+// DASHBOARD
+function renderDash(){
+  const totalPipeline=deals.filter(d=>d.etapa!=='Fechado').reduce((a,b)=>a+Number(b.valor),0);
+  const fechados=deals.filter(d=>d.etapa==='Fechado').reduce((a,b)=>a+Number(b.valor),0);
+  const td=today();
+  const fuHoje=fus.filter(f=>!f.done&&f.data<=td);
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Contatos</div><div class="metric-val">${contacts.length}</div></div>
+    <div class="metric"><div class="metric-label">Pipeline aberto</div><div class="metric-val">${fmtVal(totalPipeline)}</div></div>
+    <div class="metric"><div class="metric-label">Fechado</div><div class="metric-val">${fmtVal(fechados)}</div></div>
+    <div class="metric"><div class="metric-label">Follow-ups</div><div class="metric-val">${fuHoje.length}</div></div>
+  `;
+  const priLabel={urgente:'Urgente',hoje:'Hoje',futuro:'Em breve'};
+  document.getElementById('dash-fu').innerHTML=fuHoje.length?fuHoje.map(f=>`
+    <div class="fu-item ${f.pri}" style="margin-bottom:8px">
+      <div class="fu-check ${f.done?'checked':''}" onclick="toggleFuById(${f.id})"><i class="ti ti-check"></i></div>
+      <div class="fu-body"><div class="fu-title">${f.titulo}</div><div class="fu-who">${f.contato}</div></div>
+      <span class="fu-tag ${f.pri}">${priLabel[f.pri]}</span>
+    </div>`).join(''):`<div class="empty"><i class="ti ti-check"></i>Tudo em dia!</div>`;
+
+  const abertos=deals.filter(d=>d.etapa!=='Fechado').slice(0,4);
+  document.getElementById('dash-deals').innerHTML=abertos.length?abertos.map(d=>`
+    <div class="deal-card" style="margin-bottom:8px">
+      <div class="deal-title">${d.titulo}</div>
+      <div class="deal-val">${fmtVal(d.valor)}</div>
+      <div class="deal-who"><i class="ti ti-user"></i>${d.contato} · ${d.etapa}</div>
+    </div>`).join(''):`<div class="empty"><i class="ti ti-inbox"></i>Sem negócios abertos</div>`;
+}
+
+// CONTATOS
+function renderContatos(){
+  const q=document.getElementById('search-c').value.toLowerCase();
+  const st=document.getElementById('filter-s').value;
+  const f=contacts.filter(c=>(!q||(c.nome+c.empresa+c.email).toLowerCase().includes(q))&&(!st||c.status===st));
+  if(!f.length){document.getElementById('contacts-grid').innerHTML='<div class="empty"><i class="ti ti-users"></i>Nenhum contato encontrado</div>';return}
+  document.getElementById('contacts-grid').innerHTML=f.map(c=>`
+    <div class="contact-card">
+      <div class="c-head">
+        <div class="avatar">${initials(c.nome||c.empresa)}</div>
+        <div style="flex:1"><div class="c-name">${c.nome||c.empresa}</div><div class="c-company">${c.nome?c.empresa:''}</div></div>
+        <span class="badge badge-${c.status.toLowerCase()}">${c.status}</span>
+      </div>
+      ${c.email?`<div class="c-row"><i class="ti ti-mail"></i>${c.email}</div>`:''}
+      ${c.tel?`<div class="c-row"><i class="ti ti-phone"></i>${c.tel}</div>`:''}
+      ${c.whatsapp?`<div class="c-row"><i class="ti ti-brand-whatsapp" style="color:#25d366"></i><a href="https://wa.me/55${c.whatsapp.replace(/\D/g,'')}" target="_blank" style="color:#25d366;text-decoration:none;font-weight:500">WhatsApp</a></div>`:''}
+      <div class="c-actions">
+        <button onclick="editContact(${c.id})"><i class="ti ti-edit"></i> Editar</button>
+        <button class="del-btn" onclick="deleteContact(${c.id})"><i class="ti ti-trash"></i> Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+function saveContact(){
+  const n=document.getElementById('c-nome').value.trim();
+  const emp=document.getElementById('c-empresa').value.trim();
+  if(!n&&!emp)return;
+  contacts.push({id:Date.now(),nome:n,empresa:emp,email:document.getElementById('c-email').value,tel:document.getElementById('c-tel').value,whatsapp:document.getElementById('c-whatsapp').value,status:document.getElementById('c-status').value});
+  save(K.c,contacts);closeModal('contact');renderContatos();
+  ['c-nome','c-empresa','c-email','c-tel','c-whatsapp'].forEach(id=>document.getElementById(id).value='');
+  toast('Contato salvo ✓');
+}
+function deleteContact(id){if(!confirm('Excluir este contato?'))return;contacts=contacts.filter(c=>c.id!==id);save(K.c,contacts);renderContatos();toast('Contato removido')}
+function editContact(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  document.getElementById('c-nome').value=c.nome;
+  document.getElementById('c-empresa').value=c.empresa||'';
+  document.getElementById('c-email').value=c.email||'';
+  document.getElementById('c-tel').value=c.tel||'';
+  document.getElementById('c-whatsapp').value=c.whatsapp||'';
+  document.getElementById('c-status').value=c.status;
+  contacts=contacts.filter(x=>x.id!==id);
+  openModal('contact');
+}
+
+// PIPELINE
+const ETAPAS=['Prospecção','Qualificação','Proposta','Negociação','Fechado'];
+function renderKanban(){
+  document.getElementById('kanban').innerHTML=ETAPAS.map(e=>{
+    const cards=deals.filter(d=>d.etapa===e);
+    const total=cards.reduce((a,b)=>a+Number(b.valor),0);
+    return`<div class="kol">
+      <div class="kol-header">
+        <span class="kol-label">${e}</span>
+        <span class="kol-count">${cards.length}</span>
+      </div>
+      ${cards.length?'<div style="font-size:11px;color:var(--text3);font-family:\'DM Mono\',monospace;margin-bottom:8px">'+fmtVal(total)+'</div>':''}
+      ${cards.map(d=>`<div class="deal-card">
+        <button class="deal-del" onclick="deleteDeal(${d.id})" title="Excluir"><i class="ti ti-x"></i></button>
+        <div class="deal-title">${d.titulo}</div>
+        <div class="deal-val">${fmtVal(d.valor)}</div>
+        <div class="deal-who"><i class="ti ti-user"></i>${d.contato}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function saveDeal(){
+  const t=document.getElementById('d-titulo').value.trim();if(!t)return;
+  deals.push({id:Date.now(),titulo:t,valor:document.getElementById('d-valor').value||0,contato:document.getElementById('d-contato').value,etapa:document.getElementById('d-etapa').value});
+  save(K.d,deals);closeModal('deal');renderKanban();
+  ['d-titulo','d-valor','d-contato'].forEach(id=>document.getElementById(id).value='');
+  toast('Negócio salvo ✓');
+}
+function deleteDeal(id){deals=deals.filter(d=>d.id!==id);save(K.d,deals);renderKanban();toast('Negócio removido')}
+
+// HISTÓRICO
+function renderHist(){
+  const iconMap={Ligação:'call ti-phone',Email:'email ti-mail',WhatsApp:'whatsapp ti-brand-whatsapp',Reunião:'meet ti-video',Anotação:'note ti-notes'};
+  if(!hist.length){document.getElementById('hist-list').innerHTML='<div class="empty"><i class="ti ti-history"></i>Nenhuma interação registrada</div>';return}
+  document.getElementById('hist-list').innerHTML=[...hist].reverse().map(h=>{
+    const[cls,icon]=(iconMap[h.tipo]||'note ti-notes').split(' ');
+    return`<div class="hist-item">
+      <div class="hist-icon ${cls}"><i class="ti ${icon}"></i></div>
+      <div class="hist-body">
+        <div class="hist-title">${h.tipo} — ${h.contato}</div>
+        <div class="hist-desc">${h.desc}</div>
+        <div class="hist-date">${fmtDate(h.data)}</div>
+      </div>
+      <button class="hist-del" onclick="deleteHist(${h.id})" title="Excluir"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+function acHist(q){
+  const box=document.getElementById('ac-list');
+  if(!q){box.style.display='none';return}
+  const ql=q.toLowerCase();
+  // Build unique label list: "Nome — Empresa" or just empresa/nome
+  const matches=[];
+  const seen=new Set();
+  contacts.forEach(c=>{
+    const empresa=c.empresa||'';
+    const nome=c.nome||'';
+    const label=nome&&empresa?`${nome} — ${empresa}`:nome||empresa;
+    if(!label||seen.has(label))return;
+    if(empresa.toLowerCase().includes(ql)||nome.toLowerCase().includes(ql)){
+      seen.add(label);
+      matches.push(label);
+    }
+  });
+  if(!matches.length){box.style.display='none';return}
+  box.innerHTML=matches.slice(0,10).map(m=>`
+    <div onclick="document.getElementById('h-contato').value='${m.replace(/'/g,"\'")}';document.getElementById('ac-list').style.display='none'"
+      style="padding:9px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--border);color:var(--text)"
+      onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">${m}</div>
+  `).join('');
+  box.style.display='block';
+}
+function saveHist(){
+  const c=document.getElementById('h-contato').value.trim();if(!c)return;
+  hist.push({id:Date.now(),tipo:document.getElementById('h-tipo').value,contato:c,desc:document.getElementById('h-desc').value,data:document.getElementById('h-data').value});
+  save(K.h,hist);closeModal('hist');renderHist();
+  ['h-contato','h-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('h-data').value=today();
+  toast('Interação registrada ✓');
+}
+function deleteHist(id){hist=hist.filter(h=>h.id!==id);save(K.h,hist);renderHist();toast('Registro removido')}
+
+// FOLLOW-UP
+function renderFu(){
+  if(!fus.length){document.getElementById('fu-list').innerHTML='<div class="empty"><i class="ti ti-bell"></i>Nenhum lembrete</div>';return}
+  const priLabel={urgente:'Urgente',hoje:'Hoje',futuro:'Em breve'};
+  document.getElementById('fu-list').innerHTML=fus.map(f=>`
+    <div class="fu-item ${f.done?'done':f.pri}">
+      <div class="fu-check ${f.done?'checked':''}" onclick="toggleFuById(${f.id})" role="checkbox" aria-checked="${f.done}" aria-label="Concluir">
+        ${f.done?'<i class="ti ti-check"></i>':''}
+      </div>
+      <div class="fu-body">
+        <div class="fu-title">${f.titulo}</div>
+        <div class="fu-who">${f.contato}</div>
+        <div class="fu-date">${fmtDate(f.data)}</div>
+      </div>
+      ${!f.done?`<span class="fu-tag ${f.pri}">${priLabel[f.pri]}</span>`:''}
+      <button class="fu-del" onclick="deleteFu(${f.id})" title="Excluir"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+function acFu(q){
+  const box=document.getElementById('ac-fu-list');
+  if(!q){box.style.display='none';return}
+  const ql=q.toLowerCase();
+  const matches=[];
+  const seen=new Set();
+  contacts.forEach(c=>{
+    const empresa=c.empresa||'';
+    const nome=c.nome||'';
+    const label=nome&&empresa?`${nome} — ${empresa}`:nome||empresa;
+    if(!label||seen.has(label))return;
+    if(empresa.toLowerCase().includes(ql)||nome.toLowerCase().includes(ql)){
+      seen.add(label);
+      matches.push(label);
+    }
+  });
+  if(!matches.length){box.style.display='none';return}
+  box.innerHTML=matches.slice(0,10).map(m=>`
+    <div onclick="document.getElementById('fu-contato').value='${m.replace(/'/g,"\'")}';document.getElementById('ac-fu-list').style.display='none'"
+      style="padding:9px 12px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--border);color:var(--text)"
+      onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">${m}</div>
+  `).join('');
+  box.style.display='block';
+}
+function saveFu(){
+  const t=document.getElementById('fu-titulo').value.trim();if(!t)return;
+  fus.push({id:Date.now(),titulo:t,contato:document.getElementById('fu-contato').value,data:document.getElementById('fu-data').value,pri:document.getElementById('fu-pri').value,done:false});
+  save(K.f,fus);closeModal('fu');renderFu();
+  ['fu-titulo','fu-contato'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fu-data').value=today();
+  toast('Lembrete salvo ✓');
+}
+function toggleFuById(id){const f=fus.find(x=>x.id===id);if(f){f.done=!f.done;save(K.f,fus);renderFu();renderDash()}}
+function deleteFu(id){fus=fus.filter(f=>f.id!==id);save(K.f,fus);renderFu();toast('Lembrete removido')}
+
+// Init
+document.getElementById('h-data').value=today();
+document.getElementById('fu-data').value=today();
+renderDash();
+</script>
+</body>
+</html>
